@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🎉 묵찌 종강파티 날짜 조율! (12/19 ~ 1/10)</title>
+  <meta name="description" content="2026.12.19(토) ~ 2027.01.10(일) 중 가능한 날짜(⭕)와 안 되는 날짜(❌)를 체크해 주세요." />
+  <meta property="og:title" content="🎉 묵찌 종강파티 날짜 조율!" />
+  <meta property="og:description" content="12/19(토) ~ 1/10(일) 중 가능한 날짜(⭕)와 안 되는 날짜(❌)를 체크해 주세요." />
+  <meta property="og:type" content="website" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 드래그 선택 시 텍스트 블록 방지 및 모바일 터치 최적화 */
+    .no-select {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    /* 커스텀 스크롤바 (현황표 및 iframe 내부 스크롤용) */
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-14">
+  <!-- 상단 헤더 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+          🎉
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+            묵찌 종강파티 날짜 조율!
+          </h1>
+          <p class="text-xs text-slate-500">
+            2026.12.19(토) ~ 2027.01.10(일) · 가능(⭕) / 안됨(❌) 조율
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- 실시간 동기화 상태 배지 -->
+        <div id="sync-status" class="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-full bg-slate-100 text-slate-600">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="sync-dot"></span>
+          <span id="sync-text">연결 중...</span>
+        </div>
+        <!-- 카톡 공유용 결과 복사 버튼 -->
+        <button
+          id="copy-kakao-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-900 font-semibold text-xs sm:text-sm transition shadow-sm"
+        >
+          <span>💬</span>
+          <span>카톡 결과 복사</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 연결·권한 상태 안내 배너 -->
+  <div id="access-banner" class="hidden max-w-5xl mx-auto px-4 pt-4">
+    <div id="access-banner-text" class="rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs sm:text-sm px-3.5 py-2.5 leading-relaxed"></div>
+  </div>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+    <!-- 1. 참여자 선택 및 체크 모드 전환 섹션 -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-2">
+            <span>👥 참여자 선택</span>
+            <span id="response-summary-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+              0/10명 응답
+            </span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            본인 이름을 누른 뒤 <strong>가능(⭕)</strong> 또는 <strong>안되는 날짜(❌)</strong> 모드를 선택해 달력에 체크하세요.
+          </p>
+        </div>
+
+        <button
+          id="view-all-btn"
+          type="button"
+          class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 transition"
+        >
+          👀 전체 현황 보기
+        </button>
+      </div>
+
+      <!-- 10명 참여자 버튼 그리드 -->
+      <div id="participants-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <!-- JS로 렌더링 -->
+      </div>
+
+      <!-- 편집 모드 바: 브러시 모드 토글 & 빠른 일괄 입력 버튼 -->
+      <div id="edit-mode-bar" class="hidden mt-4 pt-3.5 border-t border-slate-100 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold shrink-0">✏️</span>
+            <p class="text-xs sm:text-sm font-medium text-slate-800">
+              <strong id="active-user-name" class="text-emerald-700 font-bold"></strong>님 체크 중 · 모드를 선택해 클릭/드래그하세요
+            </p>
+          </div>
+
+          <!-- 가능(⭕) / 안되는 날짜(❌) 브러시 전환 토글 -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 shadow-inner">
+            <button
+              id="brush-available-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm transition flex items-center gap-1.5"
+            >
+              <span>⭕</span>
+              <span>가능 날짜 체크</span>
+            </button>
+            <button
+              id="brush-unavailable-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-rose-600 transition flex items-center gap-1.5"
+            >
+              <span>❌</span>
+              <span>안되는 날짜 체크</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span class="text-[11px] text-slate-500">
+            💡 같은 상태가 표시된 날짜를 한 번 더 누르면 해제(미선택)됩니다.
+          </span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              id="quick-weekend-btn"
+              type="button"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition"
+            >
+              주말·공휴일 가능(⭕)
+            </button>
+            <button
+              id="quick-all-avail-btn"
+              type="button"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition"
+            >
+              전체 가능(⭕)
+            </button>
+            <button
+              id="quick-rest-unavailable-btn"
+              type="button"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition"
+            >
+              나머지 전부 불가(❌)
+            </button>
+            <button
+              id="quick-clear-btn"
+              type="button"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200 transition"
+            >
+              내 체크 초기화
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 탭 전환 (달력 보기 / 전체 현황표) 및 히트맵 범례 -->
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <div class="inline-flex p-1 bg-slate-200/80 rounded-xl">
+        <button
+          id="tab-calendar-btn"
+          type="button"
+          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition"
+        >
+          🗓️ 달력 보기
+        </button>
+        <button
+          id="tab-matrix-btn"
+          type="button"
+          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition"
+        >
+          📊 전체 현황표
+        </button>
+      </div>
+
+      <!-- 히트맵 범례 -->
+      <div class="flex items-center flex-wrap gap-1.5 text-xs text-slate-500">
+        <span class="inline-flex items-center gap-1">
+          <span class="w-3.5 h-3.5 rounded bg-rose-50 border border-rose-200"></span>
+          <span>불가만 있음</span>
+        </span>
+        <span class="text-slate-300 mx-0.5">|</span>
+        <span>가능 적음</span>
+        <span class="w-3.5 h-3.5 rounded bg-white border border-slate-200"></span>
+        <span class="w-3.5 h-3.5 rounded bg-emerald-100 border border-emerald-300"></span>
+        <span class="w-3.5 h-3.5 rounded bg-emerald-200 border border-emerald-400"></span>
+        <span class="w-3.5 h-3.5 rounded bg-emerald-400 border border-emerald-500"></span>
+        <span class="w-3.5 h-3.5 rounded bg-emerald-600 border border-emerald-700"></span>
+        <span>많음 (10명)</span>
+      </div>
+    </div>
+
+    <!-- 3-A. 달력 보기 + 3분할 날짜 상세 패널 -->
+    <section id="calendar-view-section" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- 달력 영역 (2열 차지) -->
+      <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm no-select">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">
+            2026년 12월 ~ 2027년 1월
+          </h3>
+          <span id="calendar-mode-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+            전체 현황 모드
+          </span>
+        </div>
+
+        <!-- 요일 헤더 -->
+        <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center text-xs font-bold">
+          <div class="text-rose-500 py-1">일</div>
+          <div class="text-slate-600 py-1">월</div>
+          <div class="text-slate-600 py-1">화</div>
+          <div class="text-slate-600 py-1">수</div>
+          <div class="text-slate-600 py-1">목</div>
+          <div class="text-slate-600 py-1">금</div>
+          <div class="text-blue-600 py-1">토</div>
+        </div>
+
+        <!-- 달력 날짜 그리드 (35칸) -->
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 우측: 3분할 날짜 상세 패널 (가능 / 불가 / 미응답) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <span class="text-xs font-semibold text-emerald-600">선택한 날짜 상세</span>
+              <h3 id="detail-date-title" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">
+                날짜를 클릭하세요
+              </h3>
+            </div>
+            <div id="detail-count-badge" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs sm:text-sm">
+              ⭕ - · ❌ -
+            </div>
+          </div>
+
+          <div class="mt-4 space-y-4">
+            <!-- 1) 가능한 사람 -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-emerald-700 flex items-center gap-1">
+                  <span>⭕ 가능</span>
+                </span>
+                <span id="detail-avail-count" class="text-xs font-bold text-emerald-600">0명</span>
+              </div>
+              <div id="detail-avail-list" class="flex flex-wrap gap-1.5 min-h-[28px]">
+                <span class="text-xs text-slate-400">달력에서 날짜를 선택해 주세요.</span>
+              </div>
+            </div>
+
+            <!-- 2) 안됨·불가 인원 -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-rose-600 flex items-center gap-1">
+                  <span>❌ 안됨·불가</span>
+                </span>
+                <span id="detail-unavail-count" class="text-xs font-bold text-rose-600">0명</span>
+              </div>
+              <div id="detail-unavail-list" class="flex flex-wrap gap-1.5 min-h-[28px]">
+                <span class="text-xs text-slate-400">-</span>
+              </div>
+            </div>
+
+            <!-- 3) 미응답 인원 -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-slate-500 flex items-center gap-1">
+                  <span>⏳ 미응답</span>
+                </span>
+                <span id="detail-unset-count" class="text-xs font-semibold text-slate-400">10명</span>
+              </div>
+              <div id="detail-unset-list" class="flex flex-wrap gap-1.5 min-h-[28px]">
+                <span class="text-xs text-slate-400">-</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-3 border-t border-slate-100 text-xs text-slate-400 leading-relaxed">
+          💡 <strong>Tip:</strong> 안되는 날짜(❌)도 함께 표시하면, 아직 응답하지 않은 사람과 일정이 안 되는 사람을 정확히 구분할 수 있습니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-B. 전체 현황표 (23일 × 10명 매트릭스) -->
+    <section id="matrix-view-section" class="hidden bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">전체 일정 현황표 (23일 × 10명)</h3>
+          <p class="text-xs text-slate-500">
+            <span id="matrix-hint">표의 각 칸을 직접 클릭하면 <strong>미응답(·) → 가능(⭕) → 불가(❌)</strong> 순으로 바로 변경됩니다.</span>
+          </p>
+        </div>
+      </div>
+      <div class="overflow-x-auto custom-scrollbar border border-slate-200 rounded-xl">
+        <table class="w-full text-xs sm:text-sm text-center border-collapse">
+          <thead id="matrix-thead" class="bg-slate-100 text-slate-700 font-bold">
+            <!-- JS로 렌더링 -->
+          </thead>
+          <tbody id="matrix-tbody" class="divide-y divide-slate-100">
+            <!-- JS로 렌더링 -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. 추천 일정 TOP 5 -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-1.5">
+            <span>🏆 추천 일정 TOP 5</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            가능 인원(⭕)이 많고, 불가 인원(❌)이 적은 날짜 순으로 자동 정렬됩니다.
+          </p>
+        </div>
+      </div>
+
+      <div id="top-dates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <!-- JS로 렌더링 -->
+      </div>
+    </section>
+  </main>
+
+  <!-- 복사 실패 시 수동 복사용 모달 -->
+  <div id="copy-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-4 space-y-3">
+      <h3 class="text-sm font-bold text-slate-900">아래 내용을 선택해서 복사해 주세요</h3>
+      <textarea id="copy-modal-text" readonly rows="12" class="w-full text-xs border border-slate-200 rounded-xl p-3 leading-relaxed"></textarea>
+      <button id="copy-modal-close" type="button" class="w-full px-3 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold">닫기</button>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-3">
+    <div id="toast-message" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2">
+      <span>✅</span>
+      <span id="toast-text">알림</span>
+    </div>
+  </div>
+
+  <!-- Firebase 및 애플리케이션 로직 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Firebase 웹 앱 설정 (클라이언트에 공개되는 값이며, 접근 제어는 Firestore 보안 규칙이 담당)
+    const firebaseConfig = {
+      "apiKey": "AIzaSyB_ByaY5wzyn4KYSTdmMPq80V7EJzKSELk",
+      "authDomain": "mukjji-party.firebaseapp.com",
+      "projectId": "mukjji-party",
+      "storageBucket": "mukjji-party.firebasestorage.app",
+      "messagingSenderId": "672062737968",
+      "appId": "1:672062737968:web:5ed65a796d87c24248a7f5"
+    };
+
+    // =========================================================================
+    // 1. 기본 상수 및 날짜 데이터 생성 (2026-12-19 ~ 2027-01-10)
+    // =========================================================================
+    const PARTICIPANTS = [
+      '현건', '예능', '초은', '예영', '건우',
+      '은총', '지윤', '재경', '우찬', '해민'
+    ];
+
+    const HOLIDAYS = {
+      '2026-12-25': '성탄절',
+      '2027-01-01': '신정'
+    };
+
+    const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+
+    // YYYY-MM-DD 포맷 유틸
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // 2026-12-19(토) ~ 2027-01-10(일) 23일 유효 날짜 목록 생성
+    const VALID_DATES = [];
+    const startRange = new Date(2026, 11, 19); // 2026-12-19
+    const endRange = new Date(2027, 0, 10);    // 2027-01-10
+
+    for (let d = new Date(startRange); d <= endRange; d.setDate(d.getDate() + 1)) {
+      const key = formatDateKey(d);
+      const dow = d.getDay();
+      VALID_DATES.push({
+        key,
+        year: d.getFullYear(),
+        month: d.getMonth() + 1,
+        day: d.getDate(),
+        dow,
+        dayName: DAY_NAMES[dow],
+        holiday: HOLIDAYS[key] || null,
+        isWeekendOrHoliday: dow === 0 || dow === 6 || Boolean(HOLIDAYS[key])
+      });
+    }
+    const VALID_DATE_SET = new Set(VALID_DATES.map((d) => d.key));
+
+    // 달력 5주(35칸) 생성: 2026-12-13(일) ~ 2027-01-16(토)
+    const CALENDAR_CELLS = [];
+    const calStart = new Date(2026, 11, 13); // 2026-12-13 (일)
+    const calEnd = new Date(2027, 0, 16);    // 2027-01-16 (토)
+    for (let d = new Date(calStart); d <= calEnd; d.setDate(d.getDate() + 1)) {
+      const key = formatDateKey(d);
+      const dow = d.getDay();
+      CALENDAR_CELLS.push({
+        key,
+        year: d.getFullYear(),
+        month: d.getMonth() + 1,
+        day: d.getDate(),
+        dow,
+        dayName: DAY_NAMES[dow],
+        holiday: HOLIDAYS[key] || null,
+        isValid: VALID_DATE_SET.has(key)
+      });
+    }
+
+    // =========================================================================
+    // 2. 앱 상태 관리 (3-상태: 'available' | 'unavailable' | null)
+    // =========================================================================
+    // schedules: { [participantName]: { [dateKey]: 'available' | 'unavailable' } }
+    const schedules = {};
+    PARTICIPANTS.forEach((name) => {
+      schedules[name] = {};
+    });
+
+    let activeUser = null; // null = 전체 현황 모드, string = 해당 참여자 선택 모드
+    let brushMode = 'available'; // 'available' (⭕) | 'unavailable' (❌)
+    let inspectedDateKey = '2026-12-19'; // 상세 패널에 표시 중인 날짜
+    let activeTab = 'calendar'; // 'calendar' | 'matrix'
+
+    // 드래그 선택 상태
+    let isDragging = false;
+    let dragAction = 'set'; // 'set' (현재 brushMode로 설정) | 'clear' (해제)
+    let dragModified = false;
+
+    // 공유 저장소 관련 상태
+    let db = null;              // Firestore 어댑터 (연결 실패 시 null)
+    let storeResolved = false;  // 저장소 연결 시도가 끝났는지
+    let storeLoaded = false;    // 서버에서 확정된 첫 응답을 받았는지
+    let storeDead = false;      // 구독이 끊겼는지
+    let loadTimedOut = false;   // 10초 안에 응답이 없었는지
+    let writable = true;        // 이 계정이 저장할 수 있는지 (false로 확인되기 전까지 true)
+    let lastTouchAt = 0;        // 터치 직후 합성되는 마우스 이벤트 무시용
+    const COLLECTION_NAME = 'schedules';
+
+    // =========================================================================
+    // 3. DOM 요소 참조
+    // =========================================================================
+    const syncDot = document.getElementById('sync-dot');
+    const syncText = document.getElementById('sync-text');
+    const responseSummaryBadge = document.getElementById('response-summary-badge');
+    const participantsGrid = document.getElementById('participants-grid');
+    const viewAllBtn = document.getElementById('view-all-btn');
+    const editModeBar = document.getElementById('edit-mode-bar');
+    const activeUserNameEl = document.getElementById('active-user-name');
+    const brushAvailableBtn = document.getElementById('brush-available-btn');
+    const brushUnavailableBtn = document.getElementById('brush-unavailable-btn');
+    const calendarModeBadge = document.getElementById('calendar-mode-badge');
+    const calendarGrid = document.getElementById('calendar-grid');
+
+    const detailDateTitle = document.getElementById('detail-date-title');
+    const detailCountBadge = document.getElementById('detail-count-badge');
+    const detailAvailCount = document.getElementById('detail-avail-count');
+    const detailAvailList = document.getElementById('detail-avail-list');
+    const detailUnavailCount = document.getElementById('detail-unavail-count');
+    const detailUnavailList = document.getElementById('detail-unavail-list');
+    const detailUnsetCount = document.getElementById('detail-unset-count');
+    const detailUnsetList = document.getElementById('detail-unset-list');
+
+    const topDatesGrid = document.getElementById('top-dates-grid');
+    const matrixThead = document.getElementById('matrix-thead');
+    const matrixTbody = document.getElementById('matrix-tbody');
+
+    const tabCalendarBtn = document.getElementById('tab-calendar-btn');
+    const tabMatrixBtn = document.getElementById('tab-matrix-btn');
+    const calendarViewSection = document.getElementById('calendar-view-section');
+    const matrixViewSection = document.getElementById('matrix-view-section');
+
+    const quickWeekendBtn = document.getElementById('quick-weekend-btn');
+    const quickAllAvailBtn = document.getElementById('quick-all-avail-btn');
+    const quickRestUnavailableBtn = document.getElementById('quick-rest-unavailable-btn');
+    const quickClearBtn = document.getElementById('quick-clear-btn');
+    const copyKakaoBtn = document.getElementById('copy-kakao-btn');
+
+    const matrixHint = document.getElementById('matrix-hint');
+    const accessBanner = document.getElementById('access-banner');
+    const accessBannerText = document.getElementById('access-banner-text');
+    const copyModal = document.getElementById('copy-modal');
+    const copyModalText = document.getElementById('copy-modal-text');
+    const copyModalClose = document.getElementById('copy-modal-close');
+
+    const toastContainer = document.getElementById('toast-container');
+    const toastText = document.getElementById('toast-text');
+    let toastTimer = null;
+
+    // =========================================================================
+    // 4. 유틸리티 함수 (토스트, 히트맵 색상, 집계)
+    // =========================================================================
+    function showToast(message) {
+      toastText.textContent = message;
+      toastContainer.classList.remove('opacity-0', 'translate-y-3');
+      toastContainer.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastContainer.classList.add('opacity-0', 'translate-y-3');
+        toastContainer.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function setSyncStatus(status, text) {
+      syncText.textContent = text;
+      syncDot.className = 'w-2 h-2 rounded-full';
+      if (status === 'connected') {
+        syncDot.classList.add('bg-emerald-500');
+      } else if (status === 'saving') {
+        syncDot.classList.add('bg-blue-500', 'animate-pulse');
+      } else if (status === 'offline') {
+        syncDot.classList.add('bg-slate-400');
+      } else {
+        syncDot.classList.add('bg-amber-400', 'animate-pulse');
+      }
+    }
+
+    function getDateStats(dateKey) {
+      const available = [];
+      const unavailable = [];
+      const unset = [];
+      PARTICIPANTS.forEach((name) => {
+        const status = schedules[name] ? schedules[name][dateKey] : null;
+        if (status === 'available') {
+          available.push(name);
+        } else if (status === 'unavailable') {
+          unavailable.push(name);
+        } else {
+          unset.push(name);
+        }
+      });
+      return {
+        available,
+        unavailable,
+        unset,
+        availCount: available.length,
+        unavailCount: unavailable.length,
+        unsetCount: unset.length
+      };
+    }
+
+    function getUserCounts(name) {
+      let avail = 0;
+      let unavail = 0;
+      const userMap = schedules[name] || {};
+      VALID_DATES.forEach((d) => {
+        if (userMap[d.key] === 'available') avail++;
+        else if (userMap[d.key] === 'unavailable') unavail++;
+      });
+      return { avail, unavail, total: avail + unavail };
+    }
+
+    // 인원수(가능/불가)에 따른 히트맵 배경 스타일 반환
+    function getHeatmapClasses(availCount, unavailCount) {
+      if (availCount === 0 && unavailCount > 0) {
+        return 'bg-rose-50/70 border-rose-200 hover:border-rose-300';
+      }
+      if (availCount === 0) return 'bg-white border-slate-200 hover:border-slate-300';
+      if (availCount <= 2) return 'bg-emerald-50 border-emerald-200 hover:border-emerald-300';
+      if (availCount <= 4) return 'bg-emerald-100 border-emerald-300 hover:border-emerald-400';
+      if (availCount <= 6) return 'bg-emerald-200 border-emerald-400 hover:border-emerald-500';
+      if (availCount <= 8) return 'bg-emerald-400 border-emerald-500 text-white hover:border-emerald-600';
+      return 'bg-emerald-600 border-emerald-700 text-white hover:border-emerald-800';
+    }
+
+    // =========================================================================
+    // 5. 공유 저장소 연결 및 실시간 동기화
+    //    참여자 1명 = 문서 1개 (schedules/p0 ~ p9)
+    // =========================================================================
+    const DOC_ID = {};
+    const NAME_BY_DOC = {};
+    const remoteSchedules = {}; // 서버에서 마지막으로 받은 상태
+    const saveState = {};       // name -> { saving, dirty, lastJson }
+    PARTICIPANTS.forEach((name, idx) => {
+      DOC_ID[name] = `p${idx}`;
+      NAME_BY_DOC[`p${idx}`] = name;
+      remoteSchedules[name] = {};
+      saveState[name] = { saving: false, dirty: false, lastJson: null };
+    });
+    let loadTimer = null;
+
+    function canEditNow() {
+      return Boolean(db) && storeLoaded && !storeDead && writable;
+    }
+
+    function readonlyReason() {
+      if (!storeResolved) return '저장소에 연결하는 중입니다. 잠시만 기다려 주세요.';
+      if (!db || storeDead) return '저장소에 연결되지 않아 체크할 수 없습니다.';
+      if (!storeLoaded) return '응답 현황을 불러오는 중입니다. 잠시만 기다려 주세요.';
+      if (!writable) return '저장 권한 오류로 보기 전용 상태입니다. 새로고침해 주세요.';
+      return '';
+    }
+
+    function refreshStatus() {
+      const anySaving = PARTICIPANTS.some((n) => saveState[n].saving || saveState[n].dirty);
+      let banner = '';
+
+      if (!storeResolved) {
+        setSyncStatus('connecting', '연결 중...');
+      } else if (!db) {
+        setSyncStatus('offline', '연결 안 됨');
+        banner = '서버에 연결할 수 없어 응답 현황을 불러오지 못했습니다. 네트워크 상태를 확인한 뒤 페이지를 새로고침해 주세요.';
+      } else if (storeDead) {
+        setSyncStatus('offline', '연결 끊김');
+        banner = '서버와의 연결이 끊겼습니다. 표시된 내용이 최신이 아닐 수 있어요. 페이지를 새로고침해 주세요.';
+      } else if (anySaving) {
+        setSyncStatus('saving', '저장 중...');
+      } else if (!storeLoaded) {
+        setSyncStatus('connecting', loadTimedOut ? '연결 지연' : '불러오는 중...');
+        if (loadTimedOut) {
+          banner = '아직 저장소에서 응답을 받지 못했습니다. 표시된 내용이 최신이 아닐 수 있고, 연결될 때까지 체크할 수 없습니다.';
+        }
+      } else if (!writable) {
+        setSyncStatus('connected', '보기 전용');
+        banner = '저장 권한 오류로 보기 전용으로 전환되었습니다. 페이지를 새로고침해 주세요.';
+      } else {
+        setSyncStatus('connected', '실시간 동기화');
+      }
+
+      if (banner) {
+        accessBannerText.textContent = banner;
+        accessBanner.classList.remove('hidden');
+      } else {
+        accessBanner.classList.add('hidden');
+      }
+    }
+
+    // 저장 문서 본문 생성 (날짜는 정렬해 두어 변경 여부 비교에 사용)
+    function buildBody(name) {
+      const availableDates = [];
+      const unavailableDates = [];
+      const userMap = schedules[name] || {};
+      Object.keys(userMap).forEach((dateKey) => {
+        if (!VALID_DATE_SET.has(dateKey)) return;
+        if (userMap[dateKey] === 'available') availableDates.push(dateKey);
+        else if (userMap[dateKey] === 'unavailable') unavailableDates.push(dateKey);
+      });
+      availableDates.sort();
+      unavailableDates.sort();
+      return { name, dates: availableDates, unavailableDates };
+    }
+
+    // 서버 문서 → 화면 상태 (알 수 없는 값은 버림)
+    function normalizeDoc(data) {
+      const map = {};
+      if (!data) return map;
+      if (Array.isArray(data.dates)) {
+        data.dates.forEach((dateKey) => {
+          if (VALID_DATE_SET.has(dateKey)) map[dateKey] = 'available';
+        });
+      }
+      if (Array.isArray(data.unavailableDates)) {
+        data.unavailableDates.forEach((dateKey) => {
+          if (VALID_DATE_SET.has(dateKey)) map[dateKey] = 'unavailable';
+        });
+      }
+      return map;
+    }
+
+    function isPending(name) {
+      const st = saveState[name];
+      return st.saving || st.dirty || (isDragging && activeUser === name);
+    }
+
+    function applyRemote(name) {
+      schedules[name] = { ...remoteSchedules[name] };
+      saveState[name].lastJson = JSON.stringify(buildBody(name));
+    }
+
+    async function initStore() {
+      try {
+        if (!firebaseConfig) throw new Error('firebaseConfig 없음');
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const fs = getFirestore(app);
+
+        // 익명 로그인 완료 후 Firestore 접근 (보안 규칙이 로그인된 요청만 허용)
+        await signInAnonymously(auth);
+
+        // 저장소 어댑터: 컬렉션 구독과 문서 저장만 사용
+        db = {
+          collection: (path) => ({
+            onSnapshot: (next, onError) => onSnapshot(
+              collection(fs, path),
+              { includeMetadataChanges: true },
+              (snap) => next({
+                docs: snap.docs.map((d) => ({ id: d.id, exists: d.exists(), data: () => d.data() })),
+                metadata: snap.metadata,
+              }),
+              onError
+            ),
+            doc: (id) => ({ set: (body) => setDoc(doc(fs, path, id), body) }),
+          }),
+        };
+      } catch (err) {
+        console.error('Firebase 초기화 실패:', err);
+        db = null;
+      }
+      storeResolved = true;
+
+      if (!db) {
+        refreshStatus();
+        renderAll();
+        return;
+      }
+
+      loadTimer = setTimeout(() => {
+        if (!storeLoaded) {
+          loadTimedOut = true;
+          refreshStatus();
+        }
+      }, 10000);
+
+      // 구독은 한 번만
+      db.collection(COLLECTION_NAME).onSnapshot(
+        (snap) => {
+          const seen = new Set();
+          snap.docs.forEach((docSnap) => {
+            const name = NAME_BY_DOC[docSnap.id];
+            if (!name || !docSnap.exists) return;
+            seen.add(name);
+            remoteSchedules[name] = normalizeDoc(docSnap.data());
+          });
+          PARTICIPANTS.forEach((name) => {
+            if (!seen.has(name)) remoteSchedules[name] = {};
+            if (!isPending(name)) applyRemote(name);
+          });
+
+          const fromCache = Boolean(snap.metadata && snap.metadata.fromCache);
+          if (!fromCache) {
+            storeLoaded = true;
+            loadTimedOut = false;
+            if (loadTimer) clearTimeout(loadTimer);
+          }
+          refreshStatus();
+          renderAll();
+        },
+        (error) => {
+          console.error('Firestore 실시간 구독 오류:', error);
+          storeDead = true;
+          if (loadTimer) clearTimeout(loadTimer);
+          isDragging = false;
+          refreshStatus();
+          renderAll();
+        }
+      );
+
+      refreshStatus();
+    }
+
+    // 특정 참여자의 체크 내역 저장 (문서당 한 번에 하나씩, 내용이 바뀐 경우에만)
+    function saveUserSchedule(participantName) {
+      if (!canEditNow()) return;
+      const st = saveState[participantName];
+      st.dirty = true;
+      if (!st.saving) flushSave(participantName);
+      refreshStatus();
+    }
+
+    async function flushSave(name) {
+      const st = saveState[name];
+      const ref = db.collection(COLLECTION_NAME).doc(DOC_ID[name]);
+      st.saving = true;
+      let failed = false;
+      let retried = false;
+
+      while (st.dirty) {
+        st.dirty = false;
+        const body = buildBody(name);
+        const json = JSON.stringify(body);
+        if (json === st.lastJson) continue;
+        try {
+          await ref.set(body);
+          st.lastJson = json;
+          retried = false;
+        } catch (err) {
+          const code = err && err.code;
+          if (code === 'unavailable' && !retried) {
+            retried = true;
+            await new Promise((resolve) => setTimeout(resolve, 400 + Math.random() * 800));
+            st.dirty = true;
+            continue;
+          }
+          console.error('저장 실패:', err);
+          if (code === 'permission-denied') {
+            writable = false;
+            showToast('저장 권한 오류로 저장되지 않았습니다.');
+          } else {
+            showToast('저장에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+          }
+          st.dirty = false;
+          failed = true;
+          break;
+        }
+      }
+
+      st.saving = false;
+      if (failed) applyRemote(name); // 저장되지 않은 체크는 서버 상태로 되돌림
+      refreshStatus();
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. 렌더링 함수들
+    // =========================================================================
+    function renderAll() {
+      renderParticipants();
+      renderCalendar();
+      renderDateDetail(inspectedDateKey);
+      renderTopDates();
+      if (activeTab === 'matrix') {
+        renderMatrix();
+      }
+    }
+
+    // 6-1. 참여자 10명 버튼 및 편집 모드 바 렌더링
+    function renderParticipants() {
+      let respondedCount = 0;
+      participantsGrid.innerHTML = '';
+
+      PARTICIPANTS.forEach((name) => {
+        const counts = getUserCounts(name);
+        if (counts.total > 0) respondedCount++;
+
+        const isActive = activeUser === name;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `flex items-center justify-between px-3 py-2.5 rounded-xl border text-left transition active:scale-95 ${
+          isActive
+            ? 'bg-slate-900 border-slate-900 text-white shadow-md ring-2 ring-slate-300'
+            : 'bg-slate-50 border-slate-200 text-slate-800 hover:bg-slate-100'
+        }`;
+
+        let badgeHtml = '';
+        if (counts.total === 0) {
+          badgeHtml = `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${
+            isActive ? 'bg-white/20 text-white' : 'bg-slate-200/80 text-slate-500'
+          }">미응답</span>`;
+        } else {
+          badgeHtml = `<span class="text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${
+            isActive ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'
+          }">⭕${counts.avail} · ❌${counts.unavail}</span>`;
+        }
+
+        btn.innerHTML = `
+          <span class="font-bold text-sm truncate">${name}</span>
+          ${badgeHtml}
+        `;
+
+        btn.addEventListener('click', () => {
+          if (activeUser === name) {
+            setActiveUser(null);
+          } else {
+            setActiveUser(name);
+          }
+        });
+
+        participantsGrid.appendChild(btn);
+      });
+
+      responseSummaryBadge.textContent = `${respondedCount}/10명 응답`;
+
+      // 편집 모드 바 및 브러시 토글 UI 업데이트
+      if (activeUser && canEditNow()) {
+        editModeBar.classList.remove('hidden');
+        activeUserNameEl.textContent = activeUser;
+        activeUserNameEl.className = brushMode === 'available' ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold';
+
+        if (brushMode === 'available') {
+          brushAvailableBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm transition flex items-center gap-1.5';
+          brushUnavailableBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-rose-600 transition flex items-center gap-1.5';
+          calendarModeBadge.textContent = `${activeUser}님 · ⭕ 가능 체크 중`;
+          calendarModeBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200';
+        } else {
+          brushAvailableBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-emerald-600 transition flex items-center gap-1.5';
+          brushUnavailableBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition flex items-center gap-1.5';
+          calendarModeBadge.textContent = `${activeUser}님 · ❌ 안되는 날짜 체크 중`;
+          calendarModeBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200';
+        }
+
+        viewAllBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-800 hover:bg-slate-100 transition shadow-sm';
+      } else {
+        editModeBar.classList.add('hidden');
+        calendarModeBadge.textContent = activeUser ? `${activeUser}님 응답 보기` : '전체 현황 모드';
+        calendarModeBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+        viewAllBtn.className = 'text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      }
+    }
+
+    // 6-2. 히트맵 달력 렌더링
+    function renderCalendar() {
+      calendarGrid.innerHTML = '';
+
+      CALENDAR_CELLS.forEach((cell) => {
+        const div = document.createElement('div');
+
+        if (!cell.isValid) {
+          div.className = 'min-h-[74px] sm:min-h-[88px] rounded-xl bg-slate-100/60 border border-slate-100 p-1.5 sm:p-2 flex flex-col justify-between opacity-45';
+          div.innerHTML = `
+            <span class="text-xs font-medium text-slate-400">${cell.day === 1 ? `${cell.month}/${cell.day}` : cell.day}</span>
+          `;
+          calendarGrid.appendChild(div);
+          return;
+        }
+
+        const stats = getDateStats(cell.key);
+        const personalStatus = activeUser ? (schedules[activeUser][cell.key] || null) : null;
+        const isInspected = inspectedDateKey === cell.key;
+        const isDarkBg = stats.availCount >= 7;
+
+        // 날짜 숫자 색상 (일요일 및 공휴일 빨강, 토요일 파랑)
+        let dayColorClass = isDarkBg ? 'text-white' : 'text-slate-800';
+        if (cell.dow === 0 || cell.holiday) {
+          dayColorClass = isDarkBg ? 'text-rose-100' : 'text-rose-600';
+        } else if (cell.dow === 6) {
+          dayColorClass = isDarkBg ? 'text-sky-100' : 'text-blue-600';
+        }
+
+        // 테두리 강조 효과
+        let ringClass = '';
+        if (activeUser && personalStatus === 'available') {
+          ringClass = 'ring-2 ring-emerald-600 ring-offset-1';
+        } else if (activeUser && personalStatus === 'unavailable') {
+          ringClass = 'ring-2 ring-rose-500 ring-offset-1';
+        } else if (!activeUser && isInspected) {
+          ringClass = 'ring-2 ring-slate-900 ring-offset-1';
+        }
+
+        div.className = `relative min-h-[74px] sm:min-h-[88px] rounded-xl border p-1.5 sm:p-2 flex flex-col justify-between cursor-pointer transition ${getHeatmapClasses(stats.availCount, stats.unavailCount)} ${ringClass}`;
+        div.dataset.dateKey = cell.key;
+
+        // 12/19 시작일과 1/1 월 변경일에는 월/일 함께 표시
+        const dateLabel = (cell.key === '2026-12-19' || cell.day === 1)
+          ? `${cell.month}/${cell.day}`
+          : `${cell.day}`;
+
+        const holidayHtml = cell.holiday
+          ? `<span class="text-[9px] sm:text-[10px] font-bold truncate leading-none ${isDarkBg ? 'text-rose-100' : 'text-rose-500'}">${cell.holiday}</span>`
+          : '';
+
+        // 선택된 사용자의 개인 상태 배지 (⭕가능 / ❌불가)
+        let personalBadgeHtml = '';
+        if (activeUser && personalStatus === 'available') {
+          personalBadgeHtml = `<span class="px-1.5 py-0.5 rounded-md bg-emerald-600 text-white text-[9px] sm:text-[10px] font-bold leading-none shadow-sm border border-white">⭕가능</span>`;
+        } else if (activeUser && personalStatus === 'unavailable') {
+          personalBadgeHtml = `<span class="px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[9px] sm:text-[10px] font-bold leading-none shadow-sm border border-white">❌불가</span>`;
+        }
+
+        // 하단 인원 집계 배지 (⭕ 가능 수 / ❌ 불가 수)
+        const availTextClass = isDarkBg ? 'text-white' : stats.availCount > 0 ? 'text-emerald-700' : 'text-slate-400';
+        const unavailTextClass = isDarkBg ? 'text-rose-100' : 'text-rose-600';
+        const unavailBadgeHtml = stats.unavailCount > 0
+          ? `<span class="text-[10px] sm:text-[11px] font-bold ${unavailTextClass}">❌${stats.unavailCount}</span>`
+          : '';
+
+        div.innerHTML = `
+          <div class="flex items-start justify-between gap-0.5">
+            <div class="flex flex-col">
+              <span class="text-xs sm:text-sm font-bold leading-tight ${dayColorClass}">${dateLabel}</span>
+              ${holidayHtml}
+            </div>
+            ${personalBadgeHtml}
+          </div>
+          <div class="flex items-center justify-between gap-1 mt-1">
+            <span class="text-[10px] sm:text-[11px] font-bold ${availTextClass}">
+              ⭕${stats.availCount}
+            </span>
+            ${unavailBadgeHtml}
+          </div>
+        `;
+
+        // PC 마우스 클릭 & 드래그
+        div.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          if (Date.now() - lastTouchAt < 800) return;
+          inspectedDateKey = cell.key;
+          if (activeUser && canEditNow()) {
+            isDragging = true;
+            dragModified = true;
+            const currentVal = schedules[activeUser][cell.key] || null;
+            dragAction = currentVal === brushMode ? 'clear' : 'set';
+            applyDragToCell(cell.key);
+          } else {
+            renderAll();
+          }
+        });
+
+        div.addEventListener('mouseenter', () => {
+          if (Date.now() - lastTouchAt < 800) return;
+          if (isDragging && activeUser) {
+            applyDragToCell(cell.key);
+          } else if (!activeUser) {
+            renderDateDetail(cell.key);
+          }
+        });
+
+        div.addEventListener('mouseleave', () => {
+          if (!activeUser && !isDragging) {
+            renderDateDetail(inspectedDateKey);
+          }
+        });
+
+        calendarGrid.appendChild(div);
+      });
+    }
+
+    function applyDragToCell(dateKey) {
+      if (!activeUser || !canEditNow()) return;
+      if (dragAction === 'set') {
+        schedules[activeUser][dateKey] = brushMode;
+      } else {
+        delete schedules[activeUser][dateKey];
+      }
+      inspectedDateKey = dateKey;
+      renderAll();
+    }
+
+    // 모바일 터치 클릭 & 드래그 지원
+    calendarGrid.addEventListener('touchstart', (e) => {
+      const touch = e.touches[0];
+      const target = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('[data-date-key]');
+      if (!target) return;
+      const dateKey = target.dataset.dateKey;
+      lastTouchAt = Date.now();
+      inspectedDateKey = dateKey;
+
+      if (!activeUser || !canEditNow()) {
+        renderAll();
+        return;
+      }
+
+      isDragging = true;
+      dragModified = true;
+      const currentVal = schedules[activeUser][dateKey] || null;
+      dragAction = currentVal === brushMode ? 'clear' : 'set';
+      applyDragToCell(dateKey);
+    }, { passive: true });
+
+    calendarGrid.addEventListener('touchmove', (e) => {
+      if (!isDragging || !activeUser) return;
+      const touch = e.touches[0];
+      const target = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('[data-date-key]');
+      if (!target) return;
+      const dateKey = target.dataset.dateKey;
+      applyDragToCell(dateKey);
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      lastTouchAt = Date.now();
+      if (isDragging && activeUser && dragModified) {
+        isDragging = false;
+        dragModified = false;
+        saveUserSchedule(activeUser);
+      } else {
+        isDragging = false;
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isDragging && activeUser && dragModified) {
+        isDragging = false;
+        dragModified = false;
+        saveUserSchedule(activeUser);
+      } else {
+        isDragging = false;
+      }
+    });
+
+    // 6-3. 3분할 날짜 상세 패널 렌더링 (가능 / 안됨·불가 / 미응답)
+    function renderDateDetail(dateKey) {
+      const dateInfo = VALID_DATES.find((d) => d.key === dateKey);
+      if (!dateInfo) return;
+
+      const stats = getDateStats(dateKey);
+      const holidayText = dateInfo.holiday ? ` · ${dateInfo.holiday}` : '';
+      detailDateTitle.textContent = `${dateInfo.month}월 ${dateInfo.day}일 (${dateInfo.dayName})${holidayText}`;
+
+      detailCountBadge.textContent = `⭕ ${stats.availCount} · ❌ ${stats.unavailCount}`;
+      detailCountBadge.className = `px-2.5 py-1 rounded-xl font-bold text-xs sm:text-sm ${
+        stats.availCount >= 8
+          ? 'bg-emerald-600 text-white'
+          : stats.availCount >= 5
+            ? 'bg-emerald-100 text-emerald-800'
+            : 'bg-slate-100 text-slate-700'
+      }`;
+
+      detailAvailCount.textContent = `${stats.availCount}명`;
+      detailUnavailCount.textContent = `${stats.unavailCount}명`;
+      detailUnsetCount.textContent = `${stats.unsetCount}명`;
+
+      detailAvailList.innerHTML = stats.available.length
+        ? stats.available
+            .map((name) => `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">${name}</span>`)
+            .join('')
+        : '<span class="text-xs text-slate-400">없음</span>';
+
+      detailUnavailList.innerHTML = stats.unavailable.length
+        ? stats.unavailable
+            .map((name) => `<span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold">${name}</span>`)
+            .join('')
+        : '<span class="text-xs text-slate-400">불가 인원 없음</span>';
+
+      detailUnsetList.innerHTML = stats.unset.length
+        ? stats.unset
+            .map((name) => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 text-xs font-medium">${name}</span>`)
+            .join('')
+        : '<span class="text-xs text-emerald-600 font-semibold">🎉 전원 응답 완료!</span>';
+    }
+
+    // 6-4. 추천 일정 TOP 5 렌더링
+    function renderTopDates() {
+      const ranked = VALID_DATES.map((d) => {
+        const stats = getDateStats(d.key);
+        return { ...d, ...stats };
+      }).sort((a, b) => {
+        if (b.availCount !== a.availCount) return b.availCount - a.availCount;
+        if (a.unavailCount !== b.unavailCount) return a.unavailCount - b.unavailCount;
+        return a.key.localeCompare(b.key);
+      });
+
+      const top5 = ranked.slice(0, 5);
+      topDatesGrid.innerHTML = '';
+
+      top5.forEach((item, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        const isTop1 = idx === 0 && item.availCount > 0;
+        card.className = `text-left p-3.5 rounded-2xl border transition hover:shadow-md active:scale-98 flex flex-col justify-between ${
+          isTop1
+            ? 'bg-emerald-50/70 border-emerald-300 ring-1 ring-emerald-200'
+            : 'bg-slate-50/70 border-slate-200 hover:border-slate-300'
+        }`;
+
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}위`;
+
+        let statusSummaryHtml = '';
+        if (item.availCount === 0 && item.unavailCount === 0) {
+          statusSummaryHtml = '<span class="text-slate-400">응답 대기 중</span>';
+        } else if (item.availCount === 10) {
+          statusSummaryHtml = '<span class="text-emerald-700 font-semibold">전원 가능 🎉</span>';
+        } else if (item.unavailCount > 0) {
+          const shown = item.unavailable.slice(0, 3).join(', ');
+          const extra = item.unavailCount > 3 ? ` 외 ${item.unavailCount - 3}명` : '';
+          statusSummaryHtml = `<span class="text-rose-600 font-medium">❌불가: ${shown}${extra}</span>`;
+        } else {
+          statusSummaryHtml = `<span class="text-slate-500">불가 0명 · 미응답 ${item.unsetCount}명</span>`;
+        }
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold ${isTop1 ? 'text-emerald-700' : 'text-slate-500'}">${medal}</span>
+              <div class="flex items-center gap-1">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                  item.availCount >= 8 ? 'bg-emerald-600 text-white' : item.availCount > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'
+                }">
+                  ⭕${item.availCount}
+                </span>
+                ${item.unavailCount > 0 ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700">❌${item.unavailCount}</span>` : ''}
+              </div>
+            </div>
+            <div class="font-bold text-sm sm:text-base text-slate-900">
+              ${item.month}/${item.day} (${item.dayName})
+              ${item.holiday ? `<span class="text-[10px] font-bold text-rose-500 ml-1">${item.holiday}</span>` : ''}
+            </div>
+          </div>
+          <div class="mt-2.5 pt-2 border-t border-slate-200/70 text-[11px] leading-snug">
+            ${statusSummaryHtml}
+          </div>
+        `;
+
+        card.addEventListener('click', () => {
+          inspectedDateKey = item.key;
+          if (activeTab !== 'calendar') {
+            switchTab('calendar');
+          }
+          renderAll();
+        });
+
+        topDatesGrid.appendChild(card);
+      });
+    }
+
+    // 6-5. 전체 현황표 (23일 × 10명 매트릭스 - 클릭 시 · -> ⭕ -> ❌ 순환)
+    function renderMatrix() {
+      matrixThead.innerHTML = `
+        <tr>
+          <th class="sticky left-0 z-10 bg-slate-100 px-3 py-2.5 text-left border-b border-r border-slate-200 whitespace-nowrap">날짜</th>
+          <th class="px-2 py-2.5 border-b border-slate-200 text-emerald-700 whitespace-nowrap">⭕가능</th>
+          <th class="px-2 py-2.5 border-b border-r border-slate-200 text-rose-600 whitespace-nowrap">❌불가</th>
+          ${PARTICIPANTS.map((name) => `<th class="px-2.5 py-2.5 border-b border-slate-200 whitespace-nowrap">${name}</th>`).join('')}
+        </tr>
+      `;
+
+      matrixHint.innerHTML = canEditNow()
+        ? '표의 각 칸을 직접 클릭하면 <strong>미응답(·) → 가능(⭕) → 불가(❌)</strong> 순으로 바로 변경됩니다.'
+        : '미응답(·) · 가능(⭕) · 불가(❌)를 한눈에 보는 표입니다.';
+
+      matrixTbody.innerHTML = '';
+      VALID_DATES.forEach((d) => {
+        const stats = getDateStats(d.key);
+        const dayColor = (d.dow === 0 || d.holiday) ? 'text-rose-600' : d.dow === 6 ? 'text-blue-600' : 'text-slate-800';
+        const rowHighlight = stats.availCount >= 8 ? 'bg-emerald-50/50' : 'bg-white';
+
+        const tr = document.createElement('tr');
+        tr.className = `${rowHighlight} hover:bg-slate-50 transition`;
+
+        tr.innerHTML = `
+          <td class="sticky left-0 z-10 bg-inherit px-3 py-2 text-left font-semibold border-r border-slate-200 whitespace-nowrap ${dayColor}">
+            ${d.month}/${d.day} (${d.dayName})
+            ${d.holiday ? `<span class="text-[10px] text-rose-500 ml-0.5">${d.holiday}</span>` : ''}
+          </td>
+          <td class="px-2 py-2 font-bold whitespace-nowrap ${stats.availCount >= 8 ? 'text-emerald-700' : 'text-slate-700'}">
+            ${stats.availCount}
+          </td>
+          <td class="px-2 py-2 font-bold border-r border-slate-200 whitespace-nowrap ${stats.unavailCount > 0 ? 'text-rose-600' : 'text-slate-300'}">
+            ${stats.unavailCount}
+          </td>
+        `;
+
+        PARTICIPANTS.forEach((name) => {
+          const status = schedules[name][d.key] || null;
+          const td = document.createElement('td');
+          td.className = `px-2 py-2 cursor-pointer select-none transition ${
+            status === 'available'
+              ? 'bg-emerald-100/80 text-emerald-700 font-bold hover:bg-emerald-200/80'
+              : status === 'unavailable'
+                ? 'bg-rose-100/80 text-rose-600 font-bold hover:bg-rose-200/80'
+                : 'text-slate-300 hover:bg-slate-100'
+          }`;
+          td.textContent = status === 'available' ? '⭕' : status === 'unavailable' ? '❌' : '·';
+          td.title = canEditNow() ? `${name} (${d.month}/${d.day}) 클릭하여 변경` : `${name} (${d.month}/${d.day})`;
+
+          td.addEventListener('click', () => {
+            if (!canEditNow()) {
+              showToast(readonlyReason());
+              return;
+            }
+            if (status === null) {
+              schedules[name][d.key] = 'available';
+            } else if (status === 'available') {
+              schedules[name][d.key] = 'unavailable';
+            } else {
+              delete schedules[name][d.key];
+            }
+            renderAll();
+            saveUserSchedule(name);
+          });
+
+          tr.appendChild(td);
+        });
+
+        matrixTbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 7. 사용자 액션 및 이벤트 바인딩
+    // =========================================================================
+    function setActiveUser(name) {
+      activeUser = name;
+      renderAll();
+      if (name && canEditNow()) {
+        showToast(`${name}님 체크 모드입니다. 가능(⭕) 또는 안됨(❌)을 선택해 주세요.`);
+      } else if (name) {
+        showToast(`${name}님 응답을 보는 중입니다. ${readonlyReason()}`);
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      if (tab === 'calendar') {
+        calendarViewSection.classList.remove('hidden');
+        matrixViewSection.classList.add('hidden');
+        tabCalendarBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition';
+        tabMatrixBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        calendarViewSection.classList.add('hidden');
+        matrixViewSection.classList.remove('hidden');
+        tabMatrixBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-slate-900 shadow-sm transition';
+        tabCalendarBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition';
+        renderMatrix();
+      }
+    }
+
+    viewAllBtn.addEventListener('click', () => setActiveUser(null));
+    tabCalendarBtn.addEventListener('click', () => switchTab('calendar'));
+    tabMatrixBtn.addEventListener('click', () => switchTab('matrix'));
+
+    brushAvailableBtn.addEventListener('click', () => {
+      brushMode = 'available';
+      renderAll();
+    });
+
+    brushUnavailableBtn.addEventListener('click', () => {
+      brushMode = 'unavailable';
+      renderAll();
+    });
+
+    // 빠른 선택 1: 주말·공휴일 가능(⭕)
+    quickWeekendBtn.addEventListener('click', () => {
+      if (!activeUser || !canEditNow()) return;
+      VALID_DATES.forEach((d) => {
+        if (d.isWeekendOrHoliday) {
+          schedules[activeUser][d.key] = 'available';
+        }
+      });
+      renderAll();
+      saveUserSchedule(activeUser);
+      showToast(`${activeUser}님: 주말·공휴일이 가능(⭕)으로 표시되었습니다.`);
+    });
+
+    // 빠른 선택 2: 전체 가능(⭕)
+    quickAllAvailBtn.addEventListener('click', () => {
+      if (!activeUser || !canEditNow()) return;
+      VALID_DATES.forEach((d) => {
+        schedules[activeUser][d.key] = 'available';
+      });
+      renderAll();
+      saveUserSchedule(activeUser);
+      showToast(`${activeUser}님: 전체 23일이 가능(⭕)으로 표시되었습니다.`);
+    });
+
+    // 빠른 선택 3: 나머지 전부 불가(❌)
+    quickRestUnavailableBtn.addEventListener('click', () => {
+      if (!activeUser || !canEditNow()) return;
+      let changedCount = 0;
+      VALID_DATES.forEach((d) => {
+        if (!schedules[activeUser][d.key]) {
+          schedules[activeUser][d.key] = 'unavailable';
+          changedCount++;
+        }
+      });
+      renderAll();
+      saveUserSchedule(activeUser);
+      showToast(`${activeUser}님: 미선택 ${changedCount}일이 불가(❌)로 처리되었습니다.`);
+    });
+
+    // 빠른 선택 4: 내 체크 초기화
+    quickClearBtn.addEventListener('click', () => {
+      if (!activeUser || !canEditNow()) return;
+      schedules[activeUser] = {};
+      renderAll();
+      saveUserSchedule(activeUser);
+      showToast(`${activeUser}님: 체크 내역이 초기화되었습니다.`);
+    });
+
+    // 카톡 공유용 결과 복사 (execCommand 사용)
+    copyKakaoBtn.addEventListener('click', () => {
+      const responded = PARTICIPANTS.filter((n) => getUserCounts(n).total > 0);
+      const notResponded = PARTICIPANTS.filter((n) => getUserCounts(n).total === 0);
+
+      const ranked = VALID_DATES.map((d) => ({ ...d, ...getDateStats(d.key) }))
+        .sort((a, b) => {
+          if (b.availCount !== a.availCount) return b.availCount - a.availCount;
+          if (a.unavailCount !== b.unavailCount) return a.unavailCount - b.unavailCount;
+          return a.key.localeCompare(b.key);
+        })
+        .slice(0, 5);
+
+      let text = `[🎉 묵찌 종강파티 날짜 조율! 현황]\n`;
+      text += `기간: 12/19(토) ~ 1/10(일)\n`;
+      text += `응답: ${responded.length}/10명 완료\n`;
+      if (notResponded.length > 0) {
+        text += `미응답: ${notResponded.join(', ')}\n`;
+      }
+      text += `\n🏆 추천 일정 TOP 5\n`;
+      ranked.forEach((item, idx) => {
+        const holi = item.holiday ? `(${item.holiday})` : '';
+        const availStr = item.availCount > 0 ? `⭕가능 ${item.availCount}명(${item.available.join(', ')})` : '⭕가능 0명';
+        const unavailStr = item.unavailCount > 0 ? `❌불가 ${item.unavailCount}명(${item.unavailable.join(', ')})` : '❌불가 0명';
+        text += `${idx + 1}. ${item.month}/${item.day}(${item.dayName})${holi}\n   - ${availStr}\n   - ${unavailStr}\n`;
+      });
+
+      const done = () => showToast('카톡 공유용 일정 요약이 클립보드에 복사되었습니다!');
+      const fallback = () => {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(textarea);
+        if (ok) {
+          done();
+        } else {
+          copyModalText.value = text;
+          copyModal.classList.remove('hidden');
+          copyModal.classList.add('flex');
+          copyModalText.focus();
+          copyModalText.select();
+        }
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else {
+        fallback();
+      }
+    });
+
+    copyModalClose.addEventListener('click', () => {
+      copyModal.classList.add('hidden');
+      copyModal.classList.remove('flex');
+    });
+
+    // 초기 렌더링 및 공유 저장소 연결 시작
+    renderAll();
+    refreshStatus();
+    initStore();
+  </script>
+</body>
+</html>
