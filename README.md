@@ -11,5 +11,6 @@
 `2026/` 폴더는 한 해의 사진·영상·편지를 모은 추억 사이트입니다. 날짜 조율 페이지와는 별개로 동작합니다.
 
 - 사이트: https://hyeon03-sketch.github.io/mukjji-party/2026/
+- 운영자 페이지: https://hyeon03-sketch.github.io/mukjji-party/2026/admin.html (GitHub 토큰을 연결한 브라우저에서만 저장 가능)
 - 내용 수정: `2026/content.js` (제목·편지·링크·고친 글자·계절·추가 사진 목록)
 - 추가 사진: `2026/photos/extra/`
